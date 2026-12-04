@@ -1,0 +1,19 @@
+# Change these before starting CodePath. Existing daily plans keep their slots.
+timezone = "Asia/Seoul"
+
+[slots]
+review = 2
+weak = 3
+current = 3
+challenge = 2
+
+[weights]
+weakness = 0.30
+curriculum = 0.25
+difficulty = 0.20
+review = 0.15
+diversity = 0.10
+
+[review]
+independent_days = 3
+assisted_days = 1
