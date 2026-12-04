@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import {
   ArrowRight,
+  Library as LibraryIcon, CalendarCheck, ChartColumn, NotebookPen, Settings, Github, Sparkles,
   ArrowUpRight,
   BookOpen,
   Boxes,
@@ -10,7 +11,6 @@ import {
   ChevronRight,
   Code2,
   FileClock,
-  Layers3,
   LayoutDashboard,
   LoaderCircle,
   Menu,
@@ -35,11 +35,19 @@ import {
   type Workspace,
 } from "./api";
 import Solver from "./Solver";
+import {Library,Roadmap,InsightsPage,SettingsPage,ArchivePage} from "./Study";
+import {PracticePage,ExercisePage} from "./Practice";
 
 const items = [
   { id: "today", text: "오늘의 학습", icon: LayoutDashboard },
-  { id: "concepts", text: "학습 개념", icon: Route },
+  { id:"library",text:"문제 탐색", icon:LibraryIcon},
+  { id: "concepts", text: "학습 로드맵", icon: Route },
+  {id:"practice",text:"맞춤 학습",icon:Sparkles},
+  {id:"reviews",text:"복습 관리",icon:CalendarCheck},
+  {id:"notes",text:"오답 노트",icon:NotebookPen},
+  {id:"analytics",text:"학습 분석",icon:ChartColumn},
   { id: "history", text: "풀이 기록", icon: FileClock },
+  {id:"archive",text:"GitHub 저장",icon:Github},{id:"settings",text:"설정",icon:Settings},
 ];
 const forms = [SquareTerminal, Braces, Code2];
 function go(route: string) {
@@ -159,6 +167,7 @@ function Home({ s }: { s: Workspace }) {
         </div>
         <KeyArt />
       </section>
+      <div className="rank-strip"><Target size={19}/><div><strong>추천 기준 · {s.target_rank}</strong><span>{s.adjustment}{s.plan_rank && s.plan_rank!==s.target_rank?' 오늘의 목록은 '+s.plan_rank+' 기준으로 유지합니다.':''}</span></div><a href="#library">더 풀기 →</a></div>
       <div className="dashboard-grid">
         <section>
           <div className="section-title">
@@ -356,47 +365,6 @@ function QuestionForm({
   );
 }
 
-function Concepts({ s }: { s: Workspace }) {
-  return (
-    <>
-      <div className="page-heading">
-        <div>
-          <h1>
-            학습 개념<span className="heading-dot">.</span>
-          </h1>
-          <p>선수 개념과 Python 예제를 함께 확인하세요.</p>
-        </div>
-      </div>
-      <div className="concept-grid">
-        {s.concepts.map((c, i) => (
-          <article className="panel lesson" key={c.id}>
-            <div className="lesson-top">
-              <span className="icon-tile tone0">
-                <Layers3 size={20} />
-              </span>
-              <span className="tag">
-                {c.score === null
-                  ? "미측정"
-                  : c.score + "점 · 근거 " + c.observations + "건"}
-              </span>
-            </div>
-            <h2>{c.title}</h2>
-            <p>{c.lesson}</p>
-            <pre className="code-sample">{c.example}</pre>
-            <small>
-              선수 개념 ·{" "}
-              {c.prerequisites
-                .map((p) => s.concepts.find((x) => x.id === p)?.title)
-                .join(", ") || "없음"}
-            </small>
-            <span className="sr-only">단원 {i + 1}</span>
-          </article>
-        ))}
-      </div>
-    </>
-  );
-}
-
 function History({ s }: { s: Workspace }) {
   const [item, select] = useState<{ entry: Entry; code: string } | null>(null),
     [error, setError] = useState("");
@@ -504,8 +472,8 @@ export default function App() {
     return () => clearInterval(timer);
   }, [s, refresh]);
   const task = route.match(/^task\/(\d+)$/),
-    tab = items.find((t) => t.id === route),
-    title = task ? "문제 풀이" : (tab?.text ?? "시작 진단");
+    tab = items.find((t) => t.id === route.split("/")[0]),
+    title = route.startsWith("exercise/")?"보충 문제":task ? "문제 풀이" : (tab?.text ?? "시작 진단");
   return (
     <div className="app-shell">
       {open && (
@@ -591,12 +559,12 @@ export default function App() {
               concepts={s.concepts}
               refresh={refresh}
             />
-          ) : route === "diagnostic" ? (
+          ) : route.split("/")[0]==="library" ? (<Library key={route} s={s} initial={route.split("/")[1]}/>) : route==="practice" ? (<PracticePage s={s} refresh={refresh}/>) : /^exercise\/\d+$/.test(route) ? (<ExercisePage key={route} id={Number(route.split("/")[1])} refresh={refresh}/>) : route==="settings" ? (<SettingsPage refresh={refresh}/>) : route==="archive" ? (<ArchivePage/>) : (route==="reviews"||route==="notes"||route==="analytics") ? (<InsightsPage key={route} s={s} mode={route}/>) : route === "diagnostic" ? (
             <Diagnostic s={s} refresh={refresh} />
           ) : route === "history" ? (
             <History s={s} />
           ) : route === "concepts" ? (
-            <Concepts s={s} />
+            <Roadmap s={s} refresh={refresh} />
           ) : (
             <Home s={s} />
           )}

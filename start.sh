@@ -2,6 +2,11 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 uv sync --frozen
+uv run --no-sync python -m codepath.catalog || echo "문제집 다운로드가 지연되어 저장된 목록으로 시작합니다." >&2
+if command -v ollama >/dev/null && ! curl --silent --fail --max-time 2 http://127.0.0.1:11434/api/tags >/dev/null; then
+  mkdir -p local
+  OLLAMA_HOST=127.0.0.1:11434 OLLAMA_NO_CLOUD=1 ollama serve >>local/ollama.log 2>&1 &
+fi
 if [[ ! -f web/dist/index.html || ! -d web/node_modules ]] || [[ -n "$(find web/src web/package.json web/package-lock.json web/index.html web/vite.config.ts web/tsconfig.json -newer web/dist/index.html -print -quit 2>/dev/null)" ]]; then
   (cd web && npm ci --no-audit --no-fund && npm run build)
 fi
