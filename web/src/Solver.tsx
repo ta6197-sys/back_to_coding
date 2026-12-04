@@ -26,6 +26,7 @@ import {
   type Detail,
   type Run,
 } from "./api";
+import {Tutor} from "./Practice";
 const PythonEditor = lazy(() => import("./PythonEditor"));
 const runLabels: Record<string, string> = {
   ok: "실행 완료",
@@ -98,6 +99,7 @@ function Editor({
   concept: Concept;
   refresh: () => Promise<void>;
 }) {
+  useEffect(()=>{let last=Date.now();const touch=()=>{last=Date.now()};const tick=()=>{if(document.visibilityState==="visible" && Date.now()-last<90000)void api("/tasks/"+initial.id+"/activity","POST").catch(()=>{})};tick();const timer=setInterval(tick,20000);window.addEventListener("keydown",touch);window.addEventListener("pointerdown",touch);return()=>{clearInterval(timer);window.removeEventListener("keydown",touch);window.removeEventListener("pointerdown",touch)}},[initial.id])
   const base = "/tasks/" + initial.id,
     cache = "codepath-draft-" + initial.id;
   const [recovered] = useState(() => recover(cache));
@@ -407,6 +409,7 @@ function Editor({
               </p>
             )}
           </div>
+          <Tutor concept={concept.id} task={initial.id} code={buffer.code}/>
         </aside>
       </div>
       {error && (

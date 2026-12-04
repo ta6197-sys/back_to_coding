@@ -15,6 +15,7 @@ export interface Concept {
   example: string;
   prerequisites: string[];
   observations: number;
+  mastered:boolean; independent:number;check:string;
   score: number | null;
 }
 export interface Task {
@@ -24,7 +25,7 @@ export interface Task {
   title: string;
   concept: string;
   level: number;
-  category: string;
+  category: string; rank:string;
   reason: string;
   status: string;
 }
@@ -43,7 +44,7 @@ export interface Entry {
 }
 export interface Workspace {
   day: string;
-  timezone: string;
+  timezone: string; target_rank:string;adjustment:string;plan_rank:string|null;
   planned: boolean;
   questions: Question[];
   tasks: Task[];

@@ -10,7 +10,9 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from . import learning
+from . import archive, catalog, jobs, learning, study
+from .course import CHECKS
+from .db import Meta,PlanRating,Turn
 from .content import CASES, CONCEPTS, QUESTIONS
 from .db import (
     ROOT,
@@ -89,12 +91,14 @@ def create_app(path=None):
     @asynccontextmanager
     async def lifespan(app):
         app.state.engine = database(path)
+        scheduler=jobs.start(app.state.engine) if path is None and __import__("os").environ.get("CODEPATH_JOBS","1")=="1" else None
         try:
             yield
         finally:
+            if scheduler:scheduler.shutdown(wait=True)
             app.state.engine.dispose()
 
-    app = FastAPI(title="CodePath", version="0.1.0", lifespan=lifespan)
+    app = FastAPI(title="CodePath", version="0.2.0", lifespan=lifespan)
     app.add_middleware(
         TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1", "[::1]"]
     )
@@ -127,7 +131,10 @@ def create_app(path=None):
         with Session(app.state.engine) as db:
             answers = {a.question_id: a for a in db.scalars(select(Answer))}
             entries = learning.records(db)
-            observed, latest = learning.evidence(answers, entries)
+            latest={t.id:(v,p) for v,_,t,p in learning.assessments(entries)}
+            progress=learning.progress(db,answers,entries)
+            meta=dict(db.execute(select(Meta.problem_id,Meta.tier)).all())
+            target, reason=learning.rating(db,entries,meta)
             day = learning.today()
             plan = db.get(DailyPlan, day)
             tasks = [
@@ -138,6 +145,7 @@ def create_app(path=None):
                     "title": p.title,
                     "concept": p.concept,
                     "level": p.level,
+                    "rank":catalog.tier(meta.get(p.id)),
                     "category": t.category,
                     "reason": t.reason,
                     "status": latest[t.id][0].result
@@ -147,7 +155,7 @@ def create_app(path=None):
                 for t, p in db.execute(
                     select(Task, Problem)
                     .join(Problem)
-                    .where(Task.day == day)
+                    .where(Task.day == day,Task.slot>0)
                     .order_by(Task.slot)
                 )
             ]
@@ -158,10 +166,7 @@ def create_app(path=None):
                     "lesson": v[1],
                     "example": v[2],
                     "prerequisites": v[3],
-                    "observations": len(observed[k]),
-                    "score": round(100 * sum(observed[k]) / len(observed[k]))
-                    if observed[k]
-                    else None,
+                    **progress[k], "check":CHECKS[k][0],
                 }
                 for k, v in CONCEPTS.items()
             ]
@@ -179,8 +184,10 @@ def create_app(path=None):
                 "tasks": tasks,
                 "concepts": concepts,
                 "planned": bool(plan),
+                "target_rank":catalog.tier(target),"adjustment":reason,
+                "plan_rank":catalog.tier(db.get(PlanRating,day).tier) if db.get(PlanRating,day) else None,
                 "timezone": learning.ZONE.key,
-                "goal": plan.goal if plan else sum(learning.QUOTAS.values()),
+                "goal": plan.goal if plan else learning.profile(db)["goal"],
                 "history": [learning.history_item(*entry) for entry in entries],
             }
 
@@ -307,12 +314,15 @@ def create_app(path=None):
                 "submission_no": body.submission_no,
             }
             saved = db.scalar(select(Verdict).where(Verdict.request_id == key))
+            if saved and saved.helped and db.scalar(select(Turn.id).where(Turn.task_id==ident,Turn.created<=saved.created).limit(1)):data["helped"]=True
             if saved and any(getattr(saved, k) != v for k, v in data.items()):
                 raise HTTPException(409, "이 요청 번호가 다른 판정에 사용됐습니다.")
             if not saved:
                 saved = Verdict(request_id=key, **data)
+                if db.scalar(select(Turn.id).where(Turn.task_id==ident).limit(1)):saved.helped=True
                 db.add(saved)
                 db.flush()
+                archive.enqueue_verdict(db,saved)
             return {"id": saved.id}
 
     @app.get("/api/submissions/{ident}")
@@ -324,6 +334,7 @@ def create_app(path=None):
             d = db.get(Draft, v.draft_id)
             return {"code": d.code, "stdin": d.stdin, "revision": d.revision}
 
+    app.include_router(study.router(app))
     dist = ROOT / "web" / "dist"
     if dist.is_dir():
         app.mount("/", StaticFiles(directory=dist, html=True), name="web")

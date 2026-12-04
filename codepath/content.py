@@ -1,5 +1,7 @@
 """Original curriculum and a hand-curated index of BOJ links. Levels are course levels."""
 
+from .course import LESSONS
+
 CONCEPTS = {
     "io": (
         "입출력과 연산",
@@ -32,6 +34,8 @@ CONCEPTS = {
         ["sequence"],
     ),
 }
+
+CONCEPTS.update({k:(name, text, example, deps.split()) for k,name,deps,text,example,*_ in LESSONS})
 
 # (BOJ number, title, primary concept, CodePath difficulty 1–5)
 CATALOG = [
