@@ -27,6 +27,11 @@ jobs:
         with:
           python-version: '3.12'
       - run: npm.cmd run test:electron-smoke
+      - run: npm.cmd exec electron-builder -- --win --dir --publish never
+      - uses: actions/upload-artifact@v4
+        with:
+          name: My-Coding-Lab-Windows
+          path: release/build/win-unpacked
       - uses: actions/upload-artifact@v4
         if: always()
         with:

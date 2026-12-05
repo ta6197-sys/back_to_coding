@@ -34,3 +34,25 @@ npm-debug.log.*
 ## certificate
 *.p12
 *.sh
+
+# Generated from source-assets.json by scripts/restore-assets.cjs
+/.erb/img/erb-logo.png
+/assets/extensions/baekjoonhub/assets/thumbnail.png
+/assets/icon.ico
+/assets/icon.png
+/assets/icons/1024x1024.png
+/assets/icons/128x128.png
+/assets/icons/16x16.png
+/assets/icons/256x256.png
+/assets/icons/32x32.png
+/assets/icons/512x512.png
+/assets/icons/64x64.png
+/src/renderer/assets/fonts/Hack-Regular.ttf
+/src/renderer/assets/fonts/HelveticaNeueMedium.otf
+/src/renderer/assets/fonts/Menlo-Regular.ttf
+/src/renderer/assets/fonts/OpenSans-Bold.ttf
+/src/renderer/assets/fonts/OpenSans-Medium.ttf
+/src/renderer/assets/fonts/OpenSans-Regular.ttf
+/src/renderer/assets/gifs/ai-create.gif
+/src/renderer/assets/gifs/cli.gif
+/src/renderer/assets/gifs/random-pick.gif

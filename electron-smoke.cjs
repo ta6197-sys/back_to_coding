@@ -28,7 +28,7 @@ app.on('browser-window-created', (_event, window) => {
         const saved = await window.electron.learning.request('status');
         if (saved.profile.boj_handle !== 'smoke_test' || python.output !== '3') throw new Error('IPC integration failed');
         const code = 'a,b=map(int,input().split());print(a+b)';
-        await window.electron.ipcRenderer.invoke('save-code', { data: { number: '1000', language: 'Python3', code } });
+        await window.electron.ipcRenderer.invoke('save-code', { data: { number: '1000', language: 'Python3', code: 'print(0)' } });
         const judged = await new Promise((resolve, reject) => {
           const timeout = setTimeout(() => { stop(); reject(new Error('Existing Python runner timed out')); }, 15000);
           const stop = window.electron.ipcRenderer.on('judge-result', message => {

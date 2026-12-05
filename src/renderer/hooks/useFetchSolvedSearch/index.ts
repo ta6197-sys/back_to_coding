@@ -12,6 +12,7 @@ export function useFetchSolvedSearch(query: string) {
     [string, string]
   >({
     queryKey: ['solved-search', query],
+    enabled: Boolean(query.trim()),
     queryFn: async ({ queryKey }): Promise<SolvedAC.API.SearchResponse['items']> => {
       const response = await window.electron.ipcRenderer.invoke('search-problem', {
         data: { query: queryKey[1] },

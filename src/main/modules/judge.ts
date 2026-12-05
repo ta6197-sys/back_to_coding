@@ -240,6 +240,9 @@ export class Judge {
         // 1. cli 존재여부 체크
         this.isCliExist(language);
 
+        // Run exactly the submitted editor snapshot, including interpreted languages.
+        this.codeModule.save({ language, code, number });
+
         // 2. 컴파일
         const error = await this.compile({ language, code, number });
 

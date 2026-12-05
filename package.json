@@ -35,6 +35,11 @@
     }
   ],
   "main": "./.erb/dll/main.js",
+  "allowScripts": {
+    "electron@31.7.7": true,
+    "core-js": false,
+    "core-js-pure": false
+  },
   "scripts": {
     "preinstall": "node scripts/restore-assets.cjs",
     "test:electron-smoke": "electron electron-smoke.cjs",

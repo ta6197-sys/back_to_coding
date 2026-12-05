@@ -14,9 +14,11 @@ export class SolvedAPI {
     ipc.handle('get-solved-tier', async (event, { data: { problemId } }) => {
       trusted(event);
       if (!/^\d+$/.test(problemId)) throw new Error('문제 번호 형식 오류');
-      const item = (await this.client.search(problemId)).find(p => p.problemId === Number(problemId));
-      if (!item) throw new Error('백준 문제를 찾지 못했습니다.');
-      return { data: { title: item.titleKo, level: item.level, tierBase64: '' } };
+      try {
+        const item = (await this.client.search(problemId)).find(p => p.problemId === Number(problemId));
+        if (item) return { data: { title: item.titleKo, level: item.level, tierBase64: '' } };
+      } catch { /* Metadata is optional; the official BOJ page still works. */ }
+      return { data: { title: `백준 ${problemId}`, level: 0, tierBase64: '' } };
     });
     ipc.handle('search-problem', async (event, { data: { query } }) => {
       trusted(event);

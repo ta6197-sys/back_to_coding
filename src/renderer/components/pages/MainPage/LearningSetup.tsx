@@ -43,7 +43,10 @@ export function LearningSetup() {
   };
   const openProblem = (id: number) => {
     if (!Number.isSafeInteger(id) || id < 1) { setMessage('올바른 백준 문제 번호를 입력하세요.'); return; }
-    gotoUrl(`https://www.acmicpc.net/problem/${id}`);
+    if (!gotoUrl(`https://www.acmicpc.net/problem/${id}`)) {
+      setMessage('문제 화면을 준비 중입니다. 잠시 후 다시 열어주세요.');
+      return;
+    }
     setOpen(false);
   };
   return <>

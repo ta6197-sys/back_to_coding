@@ -41,6 +41,7 @@ export const clientChannelToListener: ClientChannelToListener = {};
 export const electronChannelToIsReceived: { [channel in ElectronChannels]?: boolean } = {};
 
 window.electron = {
+  learning: { request: async () => undefined },
   platform: 'win32',
   ipcRenderer: {
     once(channel, func) {},
