@@ -1,0 +1,184 @@
+[
+  {
+    "id": "io",
+    "name": "입출력",
+    "prerequisites": [],
+    "tags": [
+      "implementation"
+    ],
+    "level": 1,
+    "description": "input(), print()와 자료형 변환"
+  },
+  {
+    "id": "conditions",
+    "name": "조건문",
+    "prerequisites": [
+      "io"
+    ],
+    "tags": [],
+    "level": 2,
+    "description": "비교 연산과 if / elif / else"
+  },
+  {
+    "id": "loops",
+    "name": "반복문",
+    "prerequisites": [
+      "conditions"
+    ],
+    "tags": [],
+    "level": 2,
+    "description": "for, while과 반복 범위"
+  },
+  {
+    "id": "arrays",
+    "name": "리스트와 배열",
+    "prerequisites": [
+      "loops"
+    ],
+    "tags": [
+      "data_structures"
+    ],
+    "level": 3,
+    "description": "리스트 순회, 인덱스와 누적값"
+  },
+  {
+    "id": "strings",
+    "name": "문자열",
+    "prerequisites": [
+      "loops"
+    ],
+    "tags": [
+      "string"
+    ],
+    "level": 4,
+    "description": "문자열 순회와 빈도 계산"
+  },
+  {
+    "id": "sorting",
+    "name": "기본 정렬",
+    "prerequisites": [
+      "arrays"
+    ],
+    "tags": [
+      "sorting"
+    ],
+    "level": 5,
+    "description": "sort(), sorted()와 정렬 방향"
+  },
+  {
+    "id": "sort-keys",
+    "name": "정렬 기준",
+    "prerequisites": [
+      "sorting"
+    ],
+    "tags": [],
+    "level": 7,
+    "description": "key, lambda와 다중 조건 정렬"
+  },
+  {
+    "id": "sets",
+    "name": "집합과 딕셔너리",
+    "prerequisites": [
+      "arrays",
+      "strings"
+    ],
+    "tags": [
+      "hash_set"
+    ],
+    "level": 6,
+    "description": "중복 제거와 빠른 포함 여부 확인"
+  },
+  {
+    "id": "binary-search",
+    "name": "이분 탐색",
+    "prerequisites": [
+      "sorting"
+    ],
+    "tags": [
+      "binary_search"
+    ],
+    "level": 8,
+    "description": "탐색 범위와 경계 조건"
+  },
+  {
+    "id": "stack-queue",
+    "name": "스택과 큐",
+    "prerequisites": [
+      "arrays"
+    ],
+    "tags": [
+      "stack",
+      "queue",
+      "deque"
+    ],
+    "level": 7,
+    "description": "LIFO / FIFO와 deque"
+  },
+  {
+    "id": "recursion",
+    "name": "재귀",
+    "prerequisites": [
+      "conditions",
+      "loops"
+    ],
+    "tags": [
+      "recursion"
+    ],
+    "level": 7,
+    "description": "종료 조건과 재귀 호출"
+  },
+  {
+    "id": "graphs",
+    "name": "그래프 탐색",
+    "prerequisites": [
+      "stack-queue",
+      "recursion"
+    ],
+    "tags": [
+      "graphs",
+      "graph_traversal",
+      "bfs",
+      "dfs"
+    ],
+    "level": 9,
+    "description": "그래프 표현과 BFS / DFS"
+  },
+  {
+    "id": "greedy",
+    "name": "그리디",
+    "prerequisites": [
+      "sorting"
+    ],
+    "tags": [
+      "greedy"
+    ],
+    "level": 9,
+    "description": "지역 선택과 정당성"
+  },
+  {
+    "id": "dp",
+    "name": "동적 계획법",
+    "prerequisites": [
+      "arrays",
+      "recursion"
+    ],
+    "tags": [
+      "dp"
+    ],
+    "level": 10,
+    "description": "상태 정의와 점화식"
+  },
+  {
+    "id": "math",
+    "name": "수학 기초",
+    "prerequisites": [
+      "io"
+    ],
+    "tags": [
+      "math",
+      "arithmetic"
+    ],
+    "level": 3,
+    "description": "나머지 연산과 정수 계산"
+  }
+]

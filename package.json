@@ -44,6 +44,7 @@
     "preinstall": "node scripts/restore-assets.cjs",
     "test:electron-smoke": "electron electron-smoke.cjs",
     "test:stage1": "node --experimental-transform-types --test tests/stage1.test.mjs",
+    "test:stage2": "node --require ts-node/register/transpile-only --test tests/stage2.test.cjs",
     "===========build=========": "=====================",
     "build": "concurrently \"npm run build:main\" \"npm run build:renderer\"",
     "build:dll": "cross-env NODE_ENV=development TS_NODE_TRANSPILE_ONLY=true webpack --config ./.erb/configs/webpack.config.renderer.dev.dll.ts",

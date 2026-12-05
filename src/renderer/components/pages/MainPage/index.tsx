@@ -1,5 +1,5 @@
 import { css } from '@emotion/react';
-import { LearningSetup } from './LearningSetup';
+import { LearningDashboard } from './LearningDashboard';
 
 import { zIndex } from '@/renderer/styles';
 
@@ -40,7 +40,7 @@ export function MainPage() {
       `}
     >
       <TitleBar />
-      <LearningSetup />
+      <LearningDashboard />
 
       <Tabs />
       <Nav />

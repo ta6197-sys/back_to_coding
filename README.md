@@ -1,7 +1,7 @@
 # My Coding Lab
 
 BOJ-IDE 기반 로컬 개인 맞춤형 Python 학습 플랫폼입니다.
-설치 및 검증 상태는 [1단계 작업 기록](docs/STAGE1.md)을 확인하세요.
+설치 및 기본 환경은 [1단계 작업 기록](docs/STAGE1.md), 일일 학습·학습 트리·풀이 기록·GitHub 동기화는 [2단계 사용 안내](docs/STAGE2.md)를 확인하세요.
 
 개발 저장소: https://github.com/ta6197-sys/back_to_coding
 

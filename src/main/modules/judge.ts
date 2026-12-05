@@ -14,6 +14,7 @@ import { sentryLogging } from '@/main/error';
 import { ChildProcessWithoutNullStreams, spawnSync } from 'child_process';
 
 import { Code } from './code';
+import { type RunRecord } from '../../core/attempts';
 
 type ErrorMessage = string;
 
@@ -26,7 +27,10 @@ export class Judge {
 
   private judgeProcesses: ChildProcessWithoutNullStreams[] = [];
 
-  constructor(mainWindow: BrowserWindow) {
+  constructor(
+    mainWindow: BrowserWindow,
+    private recordRun: (run: RunRecord) => Promise<void> = async () => {},
+  ) {
     this.basePath = app.getPath('userData');
     this.mainWindow = mainWindow;
     this.codeModule = new Code(mainWindow);
@@ -53,7 +57,8 @@ export class Judge {
     if (language === 'Python3') {
       const python = process.env.CODING_LAB_PYTHON || (process.platform === 'win32' ? 'python' : 'python3');
       const result = spawnSync(python, ['--version'], { encoding: 'utf8', windowsHide: true, timeout: 5000 });
-      if (result.error || result.status !== 0) throw new Error('Python을 찾지 못했습니다. CODING_LAB_PYTHON 설정을 확인하세요.');
+      if (result.error || result.status !== 0)
+        throw new Error('Python을 찾지 못했습니다. CODING_LAB_PYTHON 설정을 확인하세요.');
       return;
     }
     if (!checkCli(langToJudgeInfo[language].cli)) {
@@ -230,6 +235,23 @@ export class Judge {
           },
         },
       ) => {
+        if (e.sender !== this.mainWindow.webContents || e.senderFrame !== this.mainWindow.webContents.mainFrame)
+          throw new Error('Unauthorized sender');
+        if (
+          !/^\d+$/.test(number) ||
+          !(language in langToJudgeInfo) ||
+          typeof code !== 'string' ||
+          code.length > 1000000 ||
+          !/^[A-Za-z0-9_-]{1,100}$/.test(judgeId) ||
+          !Array.isArray(inputs) ||
+          !Array.isArray(outputs) ||
+          inputs.length === 0 ||
+          inputs.length > 30 ||
+          inputs.length !== outputs.length ||
+          [...inputs, ...outputs].some((value) => typeof value !== 'string' || value.length > 1000000)
+        )
+          throw new Error('Invalid code execution request');
+        const runStarted = Date.now();
         sentryLogging('[로그] 사용자가 코드를 실행하였습니다.', {
           tags: {
             number,
@@ -247,6 +269,20 @@ export class Judge {
         const error = await this.compile({ language, code, number });
 
         if (error) {
+          await this.recordRun({
+            number,
+            code,
+            language,
+            judgeId,
+            durationMs: Date.now() - runStarted,
+            results: inputs.map((_input, index) => ({
+              index,
+              stderr: error,
+              stdout: '',
+              elapsed: 0,
+              result: '컴파일 에러',
+            })),
+          });
           for (let index = 0; index < inputs.length; index += 1) {
             ipc.send(this.mainWindow.webContents, 'judge-result', {
               data: { index, stderr: error, stdout: '', elapsed: 0, result: '컴파일 에러', id: judgeId },
@@ -260,7 +296,7 @@ export class Judge {
         const program = this.getExecuteProgram({ language, number });
         const args = this.getExecuteCmdArgs({ language, number });
 
-        await Promise.all(
+        const results = await Promise.all(
           inputs.map((input, index) =>
             (async () => {
               const { stderr, stdout, signal, elapsed } = await this.execute(program, args, input);
@@ -295,12 +331,12 @@ export class Judge {
                 output += '\n\n출력이 너무 깁니다.';
               }
 
-              ipc.send(this.mainWindow.webContents, 'judge-result', {
-                data: { index, stderr, stdout: output, elapsed, result, id: judgeId },
-              });
+              return { index, stderr, stdout: output, elapsed, result, id: judgeId };
             })(),
           ),
         );
+        await this.recordRun({ number, code, language, judgeId, durationMs: Date.now() - runStarted, results });
+        results.forEach((result) => ipc.send(this.mainWindow.webContents, 'judge-result', { data: result }));
       },
     );
   }

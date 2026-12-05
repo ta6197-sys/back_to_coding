@@ -8,7 +8,7 @@ export function storageRequest<T>(python: string, script: string, database: stri
     const timer = setTimeout(() => child.kill(), 15000);
     child.stdout.on('data', (chunk) => {
       output += chunk;
-      if (output.length > 4 * 1024 * 1024) child.kill();
+      if (output.length > 8 * 1024 * 1024) child.kill();
     });
     child.stderr.on('data', (chunk) => { error = (error + chunk).slice(-2000); });
     child.on('error', (err) => { clearTimeout(timer); reject(err); });

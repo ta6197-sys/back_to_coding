@@ -6,7 +6,9 @@ import { IpcErrorHandler } from './error';
 const electronHandler = {
   learning: {
     request(action: string, data?: Record<string, unknown>): Promise<unknown> {
-      const allowed = ['status', 'initialize', 'configure-api', 'import', 'search', 'search-cache', 'python-check'];
+      const allowed = ['status', 'initialize', 'configure-api', 'import', 'search', 'search-cache', 'python-check',
+        'daily-plan:get', 'daily-plan:generate', 'curriculum:get', 'curriculum:configure',
+        'attempt:list', 'attempt:get', 'attempt:confirm-verdict', 'github:sync', 'workspace:get'];
       if (!allowed.includes(action)) return Promise.reject(new Error('Unsupported learning action'));
       return ipcRenderer.invoke('lab:request', action, data);
     },

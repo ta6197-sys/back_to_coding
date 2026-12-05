@@ -32,11 +32,11 @@ let problemNumber: number | null = null;
 const isProd = process.env.NODE_ENV === 'production';
 const isDebug = process.env.NODE_ENV === 'development' || process.env.DEBUG_PROD === 'true';
 
-if (process.defaultApp) {
+if (process.defaultApp && process.env.CODING_LAB_SMOKE !== '1') {
   if (process.argv.length >= 2) {
     app.setAsDefaultProtocolClient('boj-ide', process.execPath, [path.resolve(process.argv[1])]);
   }
-} else {
+} else if (process.env.CODING_LAB_SMOKE !== '1') {
   app.setAsDefaultProtocolClient('boj-ide');
 }
 
@@ -73,7 +73,8 @@ const createWindow = async () => {
     },
   });
 
-  new Judge(mainWindow).build();
+  const learning = registerLearning(mainWindow);
+  new Judge(mainWindow, learning.recordRun).build();
   new Code(mainWindow).build();
   new Boj(mainWindow, (browserWindow) => {
     popupWindows.push(browserWindow);
@@ -81,7 +82,7 @@ const createWindow = async () => {
   new Logger().build();
   new MenuBuilder(mainWindow).buildMenu();
   new Clipboard(mainWindow).build();
-  new SolvedAPI(mainWindow, registerLearning(mainWindow)).build();
+  new SolvedAPI(mainWindow, learning.problems).build();
 
   if (isProd && process.env.CODING_LAB_ENABLE_UPDATES === 'true') {
     new AppUpdater(mainWindow).build();

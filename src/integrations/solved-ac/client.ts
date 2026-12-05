@@ -42,6 +42,7 @@ export class SolvedClient {
         problemId: Number(link.url.split('/').pop()),
         titleKo: detail.titles?.find((title: any) => title.language === 'ko')?.title || detail.titles?.[0]?.title || '제목 없음',
         level: Number.isInteger(detail.level) ? detail.level as number : 0, tags: detail.tags || [], url: link.url,
+        isSolvable: !detail.noRatingReasons?.includes('judgeOff'),
         solvedId: item.problemId, subId: item.subId,
       });
     }
