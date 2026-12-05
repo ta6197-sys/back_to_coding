@@ -38,6 +38,8 @@ app.on('browser-window-created', (_event, window) => {
           window.electron.ipcRenderer.sendMessage('judge-start', { data: { number: '1000', language: 'Python3', code, judgeId: 'smoke-judge', testCase: { inputs: ['1 2'], outputs: ['3'] } } });
         });
         if (judged.result !== '맞았습니다!!') throw new Error('Existing Python runner failed: ' + judged.result);
+        await window.electron.learning.request('configure-api', { clientId: 'smoke-app', clientSecret: 'smoke-secret' });
+        if (!(await window.electron.learning.request('status')).apiConfigured) throw new Error('Encrypted credential settings failed');
         const button = [...document.querySelectorAll('button')].find(node => node.textContent.includes('My Coding Lab'));
         if (!button) throw new Error('Learning settings button missing');
         button.click();

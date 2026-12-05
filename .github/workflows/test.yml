@@ -23,6 +23,7 @@ jobs:
       - run: npm.cmd ci
       - run: npm.cmd exec tsc -- --noEmit --skipLibCheck
       - run: npm.cmd run build
+      - run: npm.cmd exec jest -- --runInBand --watchAll=false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
