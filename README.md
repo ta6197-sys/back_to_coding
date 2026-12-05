@@ -1,48 +1,104 @@
-# CodePath
+# My Coding Lab
 
-개인 컴퓨터에서 Python을 연습하는 한국어 학습 서비스입니다. 세 문항으로 시작 수준을 확인하고, 매일 백준 문제를 배정받아 코드를 작성하고 풀이 이력을 남길 수 있습니다.
+BOJ-IDE 기반 로컬 개인 맞춤형 Python 학습 플랫폼입니다.
+설치 및 검증 상태는 [1단계 작업 기록](docs/STAGE1.md)을 확인하세요.
 
-## 로컬에서 시작하기
+개발 저장소: https://github.com/ta6197-sys/back_to_coding
 
-Python 3.11 이상, uv, Node.js 22.12 이상과 npm, 실행 중인 Docker가 필요합니다. macOS 또는 Linux에서 저장소 루트의 스크립트를 실행하세요.
+아래는 기반 프로젝트 BOJ-IDE의 원본 설명입니다. MIT 저작권을 유지합니다.
 
-```bash
-./start.sh
+```md
+📢 2025.06.01 백준 제출에 Cloudflare 봇 감지가 적용되어, 제출 버튼이 자동으로 클릭되지 않고 있습니다. 직접 제출해주세요.
+
+💁 채점 환경 설정에 어려움을 겪으시고 계시다면 jeong5728@gmail.com 메일로 편하게 연락주세요.
+
+⚠️ Mac 사용자의 경우 .dmg 로 설치한 파일을 응용 프로그램에서 꺼낼 경우 자동 업데이트가 되지 않습니다.
 ```
 
-처음 실행할 때 Python·웹 의존성과 고정 버전 Python 실행 이미지를 준비합니다. 브라우저에서 [CodePath 열기](http://127.0.0.1:8765)를 선택하세요. 터미널에서 Ctrl+C로 종료하고 같은 명령으로 다시 열 수 있습니다.
+## 소개
 
-## 첫 학습
+백준에 없는 IDE 환경을 구현한 앱 입니다.
 
-1. **시작 진단**에서 결과 예측, 오류 수정, 직접 작성 세 문항을 풉니다. 코드형 답은 Docker에서 여러 입력으로 확인합니다. 건너뛴 문항은 미측정으로 남습니다.
-2. **오늘의 학습**에서 추천 사유를 확인하고 문제를 엽니다. 입출력·조건문·반복문·리스트와 문자열·정렬에 관한 50개 백준 링크를 담았습니다. 첫날에는 진단 결과, 이후에는 저장한 판정과 복습 기한도 반영합니다.
-3. **문제 풀이**에서 원문을 열고 Monaco에 Python 코드를 작성합니다. 사용자 입력으로 테스트한 뒤 **제출 코드 고정**을 누릅니다. 고정한 코드를 백준에 직접 제출하고 판정과 도움 참고 여부를 기록합니다.
-4. **풀이 기록**에서 당시 코드를 다시 엽니다. 여러 번 푼 문제도 판정별로 볼 수 있고, 편집을 이어갈 때는 가장 최근 초안이 열립니다.
+코딩테스트와 유사한 환경에서 백준 문제를 풀이할 수 있습니다.
 
-추천의 기본 구성은 복습 2·취약 3·현재 3·도전 2문제입니다. 유형별 후보가 적으면 현재 학습으로 자리를 옮기고, 전체 적격 후보가 부족하면 실제 배정 수를 표시합니다. 목표 수, 유형별 자리, 추천 가중치와 복습 간격은 [추천 정책](codepath/policy.toml)에서 조정할 수 있습니다. 이미 생성된 날의 목록과 목표는 유지됩니다.
+## 다운로드
 
-## 저장과 실행
+|<a href="https://github.com/junghyunbak/boj-ide/releases/download/1.19.36/BOJ-IDE-1.19.36.dmg"><img width="70px" src="https://github.com/user-attachments/assets/b3d81a17-25cd-4862-8a4b-baacb233a3ea"/></a>|<a href="https://github.com/junghyunbak/boj-ide/releases/download/1.19.36/BOJ-IDE-setup-1.19.36.exe"><img width="70px" src="https://github.com/user-attachments/assets/31a67d43-efe4-43ba-88f1-d9288a067139"/></a>|
+|-|-|
 
-| 항목 | 동작 |
-| --- | --- |
-| 학습 데이터 | 기본 경로는 `local/codepath.sqlite3`입니다. 진단, 당일 목록, 코드 수정 버전, 사용자 입력, 실행 출력, 판정, 도움 여부를 저장합니다. `CODEPATH_DB`로 파일 경로를 바꿀 수 있습니다. |
-| 초안 | 변경 후 자동 저장합니다. 오래된 탭에서 다른 코드를 쓰면 충돌을 표시합니다. 제출 결과는 고정한 코드 버전에 연결됩니다. |
-| 코드 실행 | 비특권 Docker 컨테이너마다 네트워크와 호스트 볼륨을 차단하고 루트 파일시스템을 읽기 전용으로 둡니다. 3초, 메모리 256MiB, 프로세스 32개, 출력 64KiB를 제한합니다. Docker가 꺼져 있어도 초안·기록은 열립니다. |
-| 학습일 | 기본 시간대는 서울입니다. 자정을 지나 처음 열면 그날의 목록을 생성합니다. 포트는 `CODEPATH_PORT`로 바꿀 수 있습니다. |
-| 외부 연동 | 현재는 백준 원문 링크와 사용자 판정 기록을 사용합니다. solved.ac 자동 갱신, BaekjoonHub 자동 저장, LLM 보충 학습은 후속 개발 범위입니다. |
+## 기능
+### 1. 문제 선택
 
-## 검증
+![1](https://github.com/user-attachments/assets/ad078657-b8d4-4cfa-b3a2-e4b330a07f1e)
+
+웹 뷰에서 문제 페이지로 이동 시, 자동으로 코드 파일을 생성하고 예제를 가져옵니다.
+
+### 2. 코드 실행
+
+![2](https://github.com/user-attachments/assets/4f20058d-e0cf-4036-a2ba-8ca3c92856c4)
+
+알고리즘을 작성한 후 코드 실행 버튼을 누르면, 자동으로 코드를 컴파일한 후 테스트케이스의 개수만큼 프로세스를 실행합니다.
+
+### 3. 테스트케이스 추가
+
+![3](https://github.com/user-attachments/assets/b4f061b7-36e3-4752-8831-29d2a2dcdc46)
+
+사용자 테스트케이스를 생성할 수 있습니다. 수정과 삭제는 사용자 테스트케이스만 가능합니다.
+
+### 4. ~~백준 코드 제출~~
+
+![4](https://github.com/user-attachments/assets/126b81ca-1ac6-4d5b-a1ab-5d18069b188c)
+
+~~백준에 코드를 자동으로 제출합니다. 단, 웹 뷰를 통해 백준에 로그인 한 후 사용 가능합니다.~~
+
+(백준 제출 페이지에 cloudflare 봇 감지 기능이 활성화되어 현재 사용할 수 없습니다.)
+
+### 5. 테마 변경
+
+![5](https://github.com/user-attachments/assets/481d58d3-33e7-477c-b339-82ab2685d85c)
+
+- baekjoon
+- programmers
+
+두 가지 테마를 지원합니다. 우측 상단 select 버튼을 통해 변경할 수 있습니다.
+
+### 6. AI 표준 입력 생성
+
+![6](https://github.com/user-attachments/assets/6eabddbe-40db-4746-8f0f-697c76b2bd4a)
+
+표준 입력을 위한 코드를 AI가 생성합니다.
+
+문제의 표준 입력 설명, 예제와 미리 작성해둔 프롬프트를 합쳐 질의합니다.
+
+### 7. 일일 문제 추천
+
+![7](https://github.com/user-attachments/assets/ae5c8e70-899d-475f-a59a-1bd275982726)
+
+매일 6개의 문제를 랜덤으로 제공합니다. 점선 형태의 탭으로 제공되며 일반 탭과는 다르게 드래그 할 수 없습니다.
+
+기능은 우측 메뉴에서 비활성화할 수 있습니다.
+
+### 8. 랜덤 문제 생성
+
+![Mar-27-2025 13-41-46](https://github.com/user-attachments/assets/b7feae03-0dbe-4c30-ac41-58f480920a9d)
+
+원하는 난이도 구간의 문제를 랜덤으로 생성합니다.
+
+백준 ID를 추가로 입력하여 이미 풀이한 문제를 제외할 수 있습니다.
+
+## 유의 사항
+
+* 앱을 사용하려면 전용 [컴파일러/인터프리터](https://boj-ide.gitbook.io/boj-ide-docs/note/cli)가 미리 설치되어 있어야 합니다.
+* Mac C++의 경우 바이너리 파일 실행 시, 라이브러리를 [동적으로 링크](https://boj-ide.gitbook.io/boj-ide-docs/note/language#c)하기 때문에 코드 실행 시간이 느리게 측정됩니다.
+* 사용자의 모든 데이터는 서버가 아닌 pc내에 저장됩니다.
+* windows(.exe)의 경우 서명이 되어있지 않아 보안 설정에 의해 차단될 수 있습니다.<img src="https://github.com/user-attachments/assets/842c6fd3-9c1e-4dc2-8df3-0c4408164205"/><img src="https://github.com/user-attachments/assets/b8382fb1-47fa-4f9f-bcd7-e05c7fe5b12b"/>
+
+## 프로젝트 실행 방법
 
 ```bash
-uv sync --frozen
-CODEPATH_TEST_DOCKER=1 uv run python -m pytest -q
-(cd web && npm ci && npm run build)
+npm install
+
+npm start # 개발
+
+npm run package # 패키징
 ```
-
-앱이 실행 중이면 아래 명령으로 실제 로컬 API의 진단 문항, 목록 중복, 응답 내용을 검사할 수 있습니다.
-
-```bash
-postman collection run postman/collections/CodePath --no-report-events
-```
-
-[서비스 설계서](docs/DESIGN.md) · [시스템 구조도](docs/architecture.html) · [풀이 저장소 BaekjoonHub](https://github.com/ta6197-sys/BaekjoonHub)

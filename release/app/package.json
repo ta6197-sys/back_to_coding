@@ -1,0 +1,18 @@
+{
+  "name": "boj-ide",
+  "version": "1.19.36",
+  "description": "BOJ IDE",
+  "license": "MIT",
+  "author": {
+    "name": "junghyunbak",
+    "email": "jeong5728@gmail.com",
+    "url": "https://github.com/boj-ide"
+  },
+  "main": "./dist/main/main.js",
+  "scripts": {
+    "rebuild": "node -r ts-node/register ../../.erb/scripts/electron-rebuild.js",
+    "postinstall": "npm run rebuild && npm run link-modules",
+    "link-modules": "node -r ts-node/register ../../.erb/scripts/link-modules.ts"
+  },
+  "dependencies": {}
+}
